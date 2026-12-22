@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8a1c2c">
+<meta name="description" content="A simple credit ledger for a local shop.">
+<title>Hisaab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='2' width='24' height='28' rx='3' fill='%238a1c2c'/%3E%3Cpath d='M10 10h12M10 16h12M10 22h7' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="cover">
+  <div class="wrap">
+    <div class="cover-top">
+      <h1 id="shop-name">Hisaab</h1>
+      <div class="cover-actions">
+        <button type="button" id="lang-toggle" class="cover-btn"></button>
+        <a href="#more" id="more-link" class="cover-btn" data-i18n="more"></a>
+      </div>
+    </div>
+    <p class="total-label" data-i18n="total"></p>
+    <p class="total" id="total-outstanding">Rs 0</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="page-error" class="error" role="alert" hidden></p>
+
+  <section id="home">
+    <button type="button" id="add-toggle" class="btn primary wide" aria-expanded="false" aria-controls="customer-form" data-i18n="addCustomer"></button>
+    <form id="customer-form" class="panel" novalidate hidden>
+      <label for="customer-name" data-i18n="name"></label>
+      <input id="customer-name" type="text" autocomplete="off" maxlength="80">
+      <label for="customer-phone" data-i18n="phone"></label>
+      <input id="customer-phone" type="text" inputmode="numeric" autocomplete="off">
+      <p id="customer-error" class="error" role="alert" hidden></p>
+      <button type="submit" id="customer-save" class="btn primary" data-i18n="saveCustomer"></button>
+    </form>
+
+    <div class="list-tools">
+      <label for="search" class="sr" data-i18n="search"></label>
+      <input id="search" type="search" data-i18n-placeholder="search" autocomplete="off">
+      <div class="tabs">
+        <button type="button" id="view-all" aria-pressed="true" data-i18n="all"></button>
+        <button type="button" id="view-overdue" aria-pressed="false" data-i18n="overdue"></button>
+      </div>
+    </div>
+    <ul id="customer-list" class="page"></ul>
+    <p id="list-empty" class="empty" hidden></p>
+
+    <div id="more">
+      <form id="settings-form" class="panel" novalidate>
+        <h2 data-i18n="shopDetails"></h2>
+        <label for="shop-input" data-i18n="shopName"></label>
+        <input id="shop-input" type="text" autocomplete="off" maxlength="80">
+        <label for="upi-input" data-i18n="upiId"></label>
+        <input id="upi-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="name@bank">
+        <p class="hint" data-i18n="upiHint"></p>
+        <p id="settings-error" class="error" role="alert" hidden></p>
+        <button type="submit" id="settings-save" class="btn" data-i18n="save"></button>
+      </form>
+
+      <section class="panel">
+        <h2 data-i18n="exportTitle"></h2>
+        <p class="hint" data-i18n="exportHint"></p>
+        <button type="button" id="export-csv" class="btn" data-i18n="exportBtn"></button>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="importTitle"></h2>
+        <label for="import-box" data-i18n="importLabel"></label>
+        <textarea id="import-box" rows="6" spellcheck="false" autocomplete="off"></textarea>
+        <p class="hint" data-i18n="importHint"></p>
+        <p id="import-error" class="error" role="alert" hidden></p>
+        <button type="button" id="import-go" class="btn" data-i18n="importBtn"></button>
+      </section>
+    </div>
+  </section>
+
+  <section id="customer" hidden>
+    <a href="#" class="back"><span aria-hidden="true">←</span> <span data-i18n="back"></span></a>
+    <div class="customer-head">
+      <div>
+        <h2 id="customer-title"></h2>
+        <p id="customer-sub" class="sub"></p>
+      </div>
+      <p id="customer-balance" class="big-balance"></p>
+    </div>
+    <div id="customer-remind"></div>
+
+    <form id="entry-form" class="panel" novalidate>
+      <h3 id="entry-form-title"></h3>
+      <fieldset class="types">
+        <legend class="sr" data-i18n="entryType"></legend>
+        <label><input type="radio" name="type" value="credit" id="type-credit" checked><span data-i18n="creditLong"></span></label>
+        <label><input type="radio" name="type" value="payment" id="type-payment"><span data-i18n="paymentLong"></span></label>
+      </fieldset>
+      <div class="pair">
+        <div>
+          <label for="entry-amount" data-i18n="amount"></label>
+          <input id="entry-amount" type="text" inputmode="decimal" autocomplete="off">
+        </div>
+        <div>
+          <label for="entry-date" data-i18n="date"></label>
+          <input id="entry-date" type="date">
+        </div>
+      </div>
+      <label for="entry-note" data-i18n="note"></label>
+      <input id="entry-note" type="text" autocomplete="off" maxlength="200">
+      <div id="shot-field" hidden>
+        <label for="shot-input" data-i18n="shot"></label>
+        <input id="shot-input" type="file" accept="image/*">
+        <label id="shot-remove-row" class="check" hidden><input type="checkbox" id="shot-remove"><span data-i18n="removeShot"></span></label>
+        <p id="ocr-status" class="hint" role="status"></p>
+        <button type="button" id="ocr-use" class="btn" hidden></button>
+      </div>
+      <p id="entry-error" class="error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="submit" id="entry-save" class="btn primary" data-i18n="saveEntry"></button>
+        <button type="button" id="entry-cancel" class="btn" data-i18n="cancel" hidden></button>
+      </div>
+    </form>
+
+    <h3 data-i18n="entries"></h3>
+    <ul id="entry-list" class="page"></ul>
+    <p id="entries-empty" class="empty" data-i18n="noEntries" hidden></p>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="shot-dialog">
+  <img id="shot-full" alt="">
+  <button type="button" id="shot-close" class="btn" data-i18n="close"></button>
+</dialog>
+
+<noscript>Hisaab needs JavaScript turned on.</noscript>
+<script src="strings.js"></script>
+<script src="ocr.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
